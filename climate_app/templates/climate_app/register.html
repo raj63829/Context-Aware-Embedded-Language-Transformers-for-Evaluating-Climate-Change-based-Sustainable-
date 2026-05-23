@@ -1,0 +1,46 @@
+{% extends 'climate_app/base.html' %}
+{% block outer_content %}
+<div class="auth-wrap">
+  <div class="auth-card" style="max-width:460px;">
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <div style="font-size:2.5rem;">🌿</div>
+      <h4 style="font-weight:700; color:#0d2818; margin:.5rem 0 .25rem;">Create Account</h4>
+      <p style="color:#6c757d; font-size:.88rem;">Climate SDG ML Platform</p>
+    </div>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="form-label fw-semibold" style="font-size:.875rem; color:#0d2818;">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}
+        <div style="font-size:.75rem; color:#6c757d; margin-top:.25rem;">{{ field.help_text }}</div>
+        {% endif %}
+        {% if field.errors %}
+        <div class="text-danger" style="font-size:.8rem; margin-top:.25rem;">{{ field.errors.0 }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-1" style="border-radius:8px;">
+        <i class="bi bi-person-plus me-1"></i>Create Account
+      </button>
+    </form>
+
+    <p style="text-align:center; margin-top:1.25rem; font-size:.875rem; color:#6c757d;">
+      Already have an account? <a href="{% url 'login' %}" style="color:#1a6b3c; font-weight:600;">Login</a>
+    </p>
+  </div>
+</div>
+<style>
+  input[type=text], input[type=password] {
+    display:block; width:100%;
+    padding:.55rem .85rem;
+    border:1.5px solid #d4edda;
+    border-radius:8px; font-size:.9rem;
+    transition:border .15s; outline:none;
+  }
+  input:focus { border-color:#1a6b3c; box-shadow:0 0 0 3px rgba(26,107,60,.12); }
+</style>
+{% endblock %}

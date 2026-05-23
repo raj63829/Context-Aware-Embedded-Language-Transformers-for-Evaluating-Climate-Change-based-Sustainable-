@@ -1,0 +1,145 @@
+{% extends 'climate_app/base.html' %}
+
+{% block title %}Knowledge Graph — Climate SDG AI{% endblock %}
+{% block page_title %}Semantic Relationship Knowledge Graph{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Interactive Visual Graph Card -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header border-0 bg-transparent pt-4 px-4 d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold m-0 text-dark">NetworkX Directed Semantic Graph</h5>
+          <small class="text-muted">Interactive visual map of global climate relationships</small>
+        </div>
+        <span class="badge bg-light text-primary border border-primary-subtle py-2 px-3">NetworkX + Matplotlib</span>
+      </div>
+      <div class="card-body p-4 text-center">
+        {% if graph_image_url %}
+        <div class="p-3 border rounded-3 bg-light overflow-hidden shadow-inner">
+          <img src="{{ graph_image_url }}?t={% now 'U' %}" class="img-fluid rounded" alt="Climate Semantic Graph" style="max-height: 520px; transition: transform 0.3s ease;">
+        </div>
+        {% else %}
+        <div class="py-5">
+          <div class="text-muted fs-1 mb-3">🕸️</div>
+          <h5 class="text-muted">Graph could not be loaded. Please ensure dataset contains valid relation entities.</h5>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar Graph Explorer & Counters -->
+  <div class="col-lg-4">
+    <div class="row g-4">
+      <div class="col-12">
+        <div class="card border-0 shadow-sm bg-primary text-white">
+          <div class="card-body p-4">
+            <h6 class="text-uppercase text-white-50 small fw-bold mb-3">Graph Statistics</h6>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div>
+                <h2 class="fw-extrabold m-0">{{ total_nodes }}</h2>
+                <small class="text-white-50">Total Node Concepts</small>
+              </div>
+              <div class="fs-1">🧩</div>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h2 class="fw-extrabold m-0">{{ total_edges }}</h2>
+                <small class="text-white-50">Directed Edges</small>
+              </div>
+              <div class="fs-1">🔗</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header border-0 bg-transparent pt-4 px-4">
+            <h6 class="fw-bold m-0 text-dark">Search & Filter Nodes</h6>
+          </div>
+          <div class="card-body p-4">
+            <form method="get" class="mb-4">
+              <div class="input-group mb-3">
+                <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search concept or node..." aria-label="Search">
+                <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label small fw-semibold text-muted">Filter Node Type</label>
+                <select name="type" class="form-select border-light-subtle" onchange="this.form.submit()">
+                  <option value="">All Concept Types</option>
+                  <option value="Solution/Metric" {% if node_type == 'Solution/Metric' %}selected{% endif %}>Solution/Metric</option>
+                  <option value="Event" {% if node_type == 'Event' %}selected{% endif %}>Environmental Event</option>
+                  <option value="Climate Risk" {% if node_type == 'Climate Risk' %}selected{% endif %}>Climate Risk</option>
+                  <option value="Location" {% if node_type == 'Location' %}selected{% endif %}>Location Context</option>
+                </select>
+              </div>
+              {% if search_query or node_type %}
+              <a href="{% url 'knowledge_graph' %}" class="btn btn-sm btn-outline-danger w-100">Clear Filters</a>
+              {% endif %}
+            </form>
+
+            <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Concept Nodes List</h6>
+            <div class="list-group list-group-flush overflow-y-auto" style="max-height: 280px;">
+              {% for node in nodes %}
+              <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                <span class="fw-semibold text-dark">{{ node.name }}</span>
+                <span class="badge {% if node.type == 'Solution/Metric' %}bg-primary{% elif node.type == 'Climate Risk' %}bg-danger{% elif node.type == 'Location' %}bg-success{% else %}bg-warning text-dark{% endif %} small">
+                  {{ node.type }}
+                </span>
+              </div>
+              {% empty %}
+              <div class="text-center py-4 text-muted small">No concepts match query.</div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extended Edge Relations Table -->
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header border-0 bg-transparent pt-4 px-4">
+        <h5 class="fw-bold m-0 text-dark">Semantic Edge Explanations</h5>
+        <small class="text-muted">Explaining all semantic connections mapped in the knowledge graph</small>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 380px;">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th class="ps-4">Source Node</th>
+                <th class="text-center">Semantic Relation</th>
+                <th>Target Node</th>
+                <th class="pe-4 text-end">Relation Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for edge in edges %}
+              <tr>
+                <td class="ps-4 fw-bold text-primary">{{ edge.source }}</td>
+                <td class="text-center"><span class="badge bg-light text-success border border-success-subtle px-3 py-2 fw-semibold">{{ edge.relation }}</span></td>
+                <td class="fw-bold text-dark">{{ edge.target }}</td>
+                <td class="pe-4 text-end"><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ edge.type }}</span></td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="4" class="text-center py-5">
+                  <span class="fs-1">🔍</span>
+                  <p class="text-muted mt-2">No relationship edges found matching this search criteria.</p>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

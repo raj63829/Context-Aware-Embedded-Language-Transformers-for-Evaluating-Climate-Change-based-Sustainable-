@@ -1,0 +1,107 @@
+{% extends 'climate_app/base.html' %}
+
+{% block title %}Dataset Manager — Climate SDG AI{% endblock %}
+{% block page_title %}Dataset & SQLite Synchronization Manager{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Upload & Sync Control Panel -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(145deg, #ffffff, #f1f8f5);">
+      <div class="card-body p-4 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <span class="fs-2 text-success">📊</span>
+            <h4 class="m-0 fw-bold text-dark">Upload Custom CSV</h4>
+          </div>
+          <p class="text-muted small">
+            Provide a custom CSV dataset to dynamically seed the database and train ML models on new variables.
+          </p>
+
+          <div class="alert alert-info border-0 bg-light-subtle text-dark-emphasis small mb-4">
+            <strong>Active Dataset:</strong><br>
+            <code class="text-success">{{ active_dataset_name }}</code>
+            <hr class="my-2">
+            <strong>Total Database Records:</strong><br>
+            <span class="badge bg-success fs-6">{{ total_records }} Records</span>
+          </div>
+
+          <form method="post" enctype="multipart/form-data" class="mb-3">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="csvFile" class="form-label fw-semibold">Select CSV File</label>
+              <input type="file" name="csv_file" class="form-control border-success-subtle" id="csvFile" accept=".csv" required>
+            </div>
+            <button type="submit" class="btn btn-success w-100 d-flex align-items-center justify-content-center gap-2 py-2">
+              <i class="bi bi-cloud-arrow-up-fill"></i> Upload & Sync Database
+            </button>
+          </form>
+        </div>
+
+        <div class="border-top pt-3 mt-4">
+          <h6 class="fw-bold mb-2">Need a starter template?</h6>
+          <a href="?download_sample=1" class="btn btn-outline-secondary btn-sm w-100 d-inline-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-download"></i> Download Sample CSV
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Database Records Explorer -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header border-0 bg-transparent pt-4 px-4 d-flex justify-content-between align-items-center">
+        <div>
+          <h5 class="fw-bold m-0 text-dark">Climate Records Database Explorer</h5>
+          <small class="text-muted">Showing up to 15 recent database records</small>
+        </div>
+        <span class="badge bg-light text-success border border-success-subtle py-2 px-3">Live SQLite Sync</span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive" style="max-height: 480px;">
+          <table class="table table-hover align-middle mb-0 px-4">
+            <thead class="table-light sticky-top">
+              <tr>
+                <th class="ps-4">Entity 1</th>
+                <th>Relation</th>
+                <th>Entity 2</th>
+                <th>Location</th>
+                <th>Risk Category</th>
+                <th>SDG Goal</th>
+                <th class="pe-4 text-end">Climate Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rec in sample_records %}
+              <tr>
+                <td class="ps-4">
+                  <span class="fw-semibold text-primary">{{ rec.entity_1 }}</span><br>
+                  <small class="text-muted fs-7">{{ rec.entity_1_type }}</small>
+                </td>
+                <td><span class="badge bg-light text-dark border">{{ rec.relation }}</span></td>
+                <td>
+                  <span class="fw-semibold text-secondary">{{ rec.entity_2 }}</span><br>
+                  <small class="text-muted fs-7">{{ rec.entity_2_type }}</small>
+                </td>
+                <td><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ rec.location }}</td>
+                <td><span class="badge bg-warning-subtle text-warning-emphasis">{{ rec.risk }}</span></td>
+                <td><span class="badge bg-success">{{ rec.sdg_goal }}</span></td>
+                <td class="pe-4 text-end fw-bold text-success">{{ rec.climate_score|floatformat:2 }}</td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="text-center py-5">
+                  <div class="text-muted fs-2 mb-2">📂</div>
+                  <h6 class="text-muted">No records found in database. Upload a CSV to synchronize.</h6>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

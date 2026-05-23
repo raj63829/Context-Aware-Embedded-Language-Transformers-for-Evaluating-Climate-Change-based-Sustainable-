@@ -1,0 +1,140 @@
+{% extends 'climate_app/base.html' %}
+{% block title %}Train Model — Climate SDG ML{% endblock %}
+{% block page_title %}<i class="bi bi-cpu-fill me-2 text-primary"></i>Train ML Model{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- ── Form ──────────────────────────────────────────────────── -->
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">Configure & Train</div>
+      <div class="card-body">
+        <form method="post" id="trainForm">
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-4">
+            <label class="form-label fw-semibold" style="font-size:.875rem;">{{ field.label }}</label>
+            {% if field.name == 'model_type' or field.name == 'target_field' %}
+            <!-- Render radio cards instead of a <select> -->
+            <div class="row g-2 mt-1">
+              {% for option_val, option_label in field.field.choices %}
+              <div class="col-12">
+                <label class="d-flex align-items-center gap-3 p-3 rounded-3 border cursor-pointer
+                              {% if forloop.first %}border-success bg-light{% endif %}"
+                       style="cursor:pointer; transition:all .15s;" id="lbl_{{ field.name }}_{{ forloop.counter }}">
+                  <input type="radio" name="{{ field.html_name }}"
+                         value="{{ option_val }}"
+                         {% if forloop.first %}checked{% endif %}
+                         class="form-check-input mt-0" style="width:1.1rem;height:1.1rem;"
+                         onchange="highlightCard('{{ field.name }}')">
+                  <div>
+                    <div style="font-size:.9rem; font-weight:600;">{{ option_label }}</div>
+                  </div>
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            {{ field }}
+            {% endif %}
+            {% if field.errors %}
+            <div class="text-danger mt-1" style="font-size:.8rem;">{{ field.errors.0 }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+
+          <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" id="trainBtn">
+            <i class="bi bi-play-fill me-1"></i>Start Training
+          </button>
+        </form>
+
+        <!-- Spinner overlay -->
+        <div id="trainSpinner" class="d-none text-center py-4">
+          <div class="spinner-border text-success" style="width:2.5rem; height:2.5rem;"></div>
+          <p class="mt-3 fw-semibold" style="color:#1a6b3c;">Training model on 5,000 records…</p>
+          <p style="font-size:.85rem; color:#6c757d;">This may take 10–30 seconds.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Info panel ─────────────────────────────────────────────── -->
+  <div class="col-lg-6">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-info-circle me-2"></i>ML Pipeline Overview</div>
+      <div class="card-body">
+        <div style="font-size:.875rem; color:#555; line-height:1.8;">
+          <div class="d-flex gap-2 mb-2">
+            <span style="background:#e8f5e9; color:#1a6b3c; padding:.2rem .6rem; border-radius:6px; font-weight:600; font-size:.8rem; white-space:nowrap;">1. Load CSV</span>
+            <span>5,000 climate records with entity–relation triples</span>
+          </div>
+          <div class="d-flex gap-2 mb-2">
+            <span style="background:#e8f5e9; color:#1a6b3c; padding:.2rem .6rem; border-radius:6px; font-weight:600; font-size:.8rem; white-space:nowrap;">2. TF-IDF</span>
+            <span>Extract 5,000 bigram features from combined text fields</span>
+          </div>
+          <div class="d-flex gap-2 mb-2">
+            <span style="background:#e8f5e9; color:#1a6b3c; padding:.2rem .6rem; border-radius:6px; font-weight:600; font-size:.8rem; white-space:nowrap;">3. Split</span>
+            <span>80% training / 20% test with stratified sampling</span>
+          </div>
+          <div class="d-flex gap-2 mb-2">
+            <span style="background:#e8f5e9; color:#1a6b3c; padding:.2rem .6rem; border-radius:6px; font-weight:600; font-size:.8rem; white-space:nowrap;">4. Fit</span>
+            <span>Train the selected classifier on training split</span>
+          </div>
+          <div class="d-flex gap-2 mb-2">
+            <span style="background:#e8f5e9; color:#1a6b3c; padding:.2rem .6rem; border-radius:6px; font-weight:600; font-size:.8rem; white-space:nowrap;">5. Evaluate</span>
+            <span>Accuracy, Precision, Recall, F1 + Confusion Matrix</span>
+          </div>
+          <div class="d-flex gap-2">
+            <span style="background:#e8f5e9; color:#1a6b3c; padding:.2rem .6rem; border-radius:6px; font-weight:600; font-size:.8rem; white-space:nowrap;">6. Save</span>
+            <span>Model + vectorizer + label encoder saved as .pkl</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-table me-2"></i>Algorithm Comparison</div>
+      <div class="card-body p-0">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Algorithm</th>
+              <th>Speed</th>
+              <th>Accuracy</th>
+              <th>Complexity</th>
+            </tr>
+          </thead>
+          <tbody style="font-size:.85rem;">
+            <tr><td>Logistic Regression</td><td>⚡ Fast</td><td>⭐⭐⭐</td><td>Low</td></tr>
+            <tr><td>Naive Bayes</td><td>⚡⚡ Fastest</td><td>⭐⭐</td><td>Low</td></tr>
+            <tr><td>SVM (Linear)</td><td>⚡ Fast</td><td>⭐⭐⭐⭐</td><td>Medium</td></tr>
+            <tr><td>Random Forest</td><td>🔄 Medium</td><td>⭐⭐⭐⭐</td><td>Medium</td></tr>
+            <tr><td>Gradient Boosting</td><td>🐢 Slow</td><td>⭐⭐⭐⭐⭐</td><td>High</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById('trainForm').addEventListener('submit', function() {
+  document.getElementById('trainBtn').classList.add('d-none');
+  document.getElementById('trainSpinner').classList.remove('d-none');
+});
+
+function highlightCard(fieldName) {
+  document.querySelectorAll(`[id^="lbl_${fieldName}_"]`).forEach(lbl => {
+    lbl.classList.remove('border-success', 'bg-light');
+  });
+  document.querySelectorAll(`[name="${fieldName}"]`).forEach(radio => {
+    if (radio.checked) {
+      radio.closest('label').classList.add('border-success', 'bg-light');
+    }
+  });
+}
+</script>
+{% endblock %}

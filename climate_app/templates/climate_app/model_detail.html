@@ -1,0 +1,187 @@
+{% extends 'climate_app/base.html' %}
+{% block title %}{{ tm.name }} — Climate SDG ML{% endblock %}
+{% block page_title %}<i class="bi bi-bar-chart-fill me-2 text-primary"></i>Model Detail{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">{{ tm.name }}</h4>
+    <span class="text-muted" style="font-size:.875rem;">{{ tm.get_model_type_display }} &mdash; Target: {{ tm.get_target_field_display }}</span>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'predict' %}" class="btn btn-primary btn-sm"><i class="bi bi-lightning-fill me-1"></i>Predict</a>
+    <a href="{% url 'model_list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i>All Models</a>
+  </div>
+</div>
+
+<!-- ── Metric pills ──────────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e8f5e9; color:#1a6b3c;"><i class="bi bi-bullseye"></i></div>
+      <div>
+        <div class="stat-value" style="color:#1a6b3c;">{{ tm.accuracy|floatformat:4 }}</div>
+        <div class="stat-label">Accuracy</div>
+        <div class="progress mt-2" style="height:5px;"><div class="progress-bar" style="width:{% widthratio tm.accuracy 1 100 %}%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#e3f2fd; color:#1565c0;"><i class="bi bi-crosshair"></i></div>
+      <div>
+        <div class="stat-value" style="color:#1565c0;">{{ tm.precision|floatformat:4 }}</div>
+        <div class="stat-label">Precision</div>
+        <div class="progress mt-2" style="height:5px;"><div class="progress-bar bg-primary" style="width:{% widthratio tm.precision 1 100 %}%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fce4ec; color:#880e4f;"><i class="bi bi-search"></i></div>
+      <div>
+        <div class="stat-value" style="color:#880e4f;">{{ tm.recall|floatformat:4 }}</div>
+        <div class="stat-label">Recall</div>
+        <div class="progress mt-2" style="height:5px;"><div class="progress-bar bg-danger" style="width:{% widthratio tm.recall 1 100 %}%"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-lg-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fff8e1; color:#f57f17;"><i class="bi bi-star-fill"></i></div>
+      <div>
+        <div class="stat-value" style="color:#f57f17;">{{ tm.f1_score|floatformat:4 }}</div>
+        <div class="stat-label">F1-Score</div>
+        <div class="progress mt-2" style="height:5px;"><div class="progress-bar bg-warning" style="width:{% widthratio tm.f1_score 1 100 %}%"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- ── Confusion matrix ────────────────────────────────────────── -->
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header"><i class="bi bi-grid-3x3 me-2 text-primary"></i>Confusion Matrix</div>
+      <div class="card-body text-center">
+        {% if cm_url %}
+        <img src="{{ cm_url }}" alt="Confusion Matrix" class="cm-img" />
+        {% else %}
+        <div class="py-5 text-muted">
+          <i class="bi bi-image" style="font-size:2.5rem; opacity:.3;"></i>
+          <p class="mt-2">No confusion matrix image available.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Radar chart + info ──────────────────────────────────────── -->
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-hexagon me-2 text-success"></i>Metrics Radar</div>
+      <div class="card-body" style="height:280px;">
+        <canvas id="radarChart"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-info-circle me-2"></i>Training Details</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tbody style="font-size:.875rem;">
+            <tr><td class="text-muted">Algorithm</td><td class="fw-semibold">{{ tm.get_model_type_display }}</td></tr>
+            <tr><td class="text-muted">Target</td><td class="fw-semibold">{{ tm.get_target_field_display }}</td></tr>
+            <tr><td class="text-muted">Training Samples</td><td>{{ tm.training_samples }}</td></tr>
+            <tr><td class="text-muted">Test Samples</td><td>{{ tm.test_samples }}</td></tr>
+            <tr><td class="text-muted">Classes</td><td>{{ tm.num_classes }}</td></tr>
+            <tr><td class="text-muted">Trained At</td><td>{{ tm.trained_at|date:"M d Y, H:i" }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Class labels ──────────────────────────────────────────────── -->
+{% if class_labels %}
+<div class="card mt-4">
+  <div class="card-header"><i class="bi bi-tags-fill me-2 text-secondary"></i>Class Labels</div>
+  <div class="card-body">
+    <div class="d-flex flex-wrap gap-2">
+      {% for lbl in class_labels %}
+      <span class="badge" style="background:#e8f5e9; color:#1a6b3c; border:1px solid #b2dfdb; font-size:.8rem; padding:.4rem .75rem;">{{ lbl }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── Recent predictions ────────────────────────────────────────── -->
+{% if recent_preds %}
+<div class="card mt-4">
+  <div class="card-header"><i class="bi bi-lightning me-2 text-warning"></i>Recent Predictions</div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr><th>Input Text</th><th>Predicted</th><th>Confidence</th><th>Time</th></tr>
+      </thead>
+      <tbody>
+        {% for p in recent_preds %}
+        <tr>
+          <td style="font-size:.85rem; max-width:350px;">{{ p.input_text|truncatechars:60 }}</td>
+          <td><span class="badge bg-success">{{ p.predicted_label }}</span></td>
+          <td>
+            <div class="progress" style="width:80px;">
+              <div class="progress-bar" style="width:{{ p.confidence|floatformat:0 }}%"></div>
+            </div>
+            <span style="font-size:.78rem; color:#6c757d;">{{ p.confidence|floatformat:3 }}</span>
+          </td>
+          <td style="font-size:.8rem; color:#6c757d;">{{ p.created_at|date:"M d H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+new Chart(document.getElementById('radarChart'), {
+  type: 'radar',
+  data: {
+    labels: ['Accuracy', 'Precision', 'Recall', 'F1-Score'],
+    datasets: [{
+      label: '{{ tm.name }}',
+      data: [
+        {{ tm.accuracy|floatformat:4 }},
+        {{ tm.precision|floatformat:4 }},
+        {{ tm.recall|floatformat:4 }},
+        {{ tm.f1_score|floatformat:4 }},
+      ],
+      backgroundColor: 'rgba(26,107,60,.15)',
+      borderColor: '#1a6b3c',
+      borderWidth: 2,
+      pointBackgroundColor: '#1a6b3c',
+      pointRadius: 5,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      r: {
+        min: 0, max: 1,
+        ticks: { stepSize: .2, font:{size:9} },
+        grid: { color: '#e0e0e0' },
+        angleLines: { color: '#e0e0e0' },
+      }
+    },
+    plugins: { legend: { display: false } }
+  }
+});
+</script>
+{% endblock %}

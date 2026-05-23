@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Climate SDG ML Platform{% endblock %}</title>
+
+  <!-- Bootstrap 5 -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <style>
+    /* ── Design tokens ───────────────────────────────────────────── */
+    :root {
+      --primary:   #1a6b3c;
+      --secondary: #2ecc71;
+      --accent:    #27ae60;
+      --dark:      #0d2818;
+      --light-bg:  #f0f7f4;
+      --card-bg:   #ffffff;
+      --text-muted:#6c757d;
+      --border:    #d4edda;
+      --sidebar-w: 240px;
+    }
+
+    /* ── Global ───────────────────────────────────────────────────── */
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--light-bg);
+      color: #1a2e1a;
+    }
+    a { text-decoration: none; }
+
+    /* ── Sidebar ─────────────────────────────────────────────────── */
+    #sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: var(--dark);
+      position: fixed;
+      top: 0; left: 0;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      transition: width .25s;
+    }
+    #sidebar .brand {
+      padding: 1.5rem 1.25rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+    }
+    #sidebar .brand-title {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--secondary);
+      line-height: 1.3;
+    }
+    #sidebar .brand-sub {
+      font-size: .7rem;
+      color: rgba(255,255,255,.4);
+      margin-top: 2px;
+    }
+    #sidebar .nav-link {
+      color: rgba(255,255,255,.7);
+      padding: .6rem 1.25rem;
+      border-radius: 0;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      font-size: .875rem;
+      transition: background .15s, color .15s;
+    }
+    #sidebar .nav-link:hover,
+    #sidebar .nav-link.active {
+      background: rgba(46,204,113,.15);
+      color: var(--secondary);
+    }
+    #sidebar .nav-link i { font-size: 1rem; width: 1.1rem; }
+    #sidebar .nav-section {
+      padding: .75rem 1.25rem .25rem;
+      font-size: .65rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: rgba(255,255,255,.3);
+    }
+    #sidebar .sidebar-footer {
+      margin-top: auto;
+      padding: 1rem 1.25rem;
+      border-top: 1px solid rgba(255,255,255,.1);
+      font-size: .78rem;
+      color: rgba(255,255,255,.35);
+    }
+
+    /* ── Main content ─────────────────────────────────────────────── */
+    #main {
+      margin-left: var(--sidebar-w);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    #topbar {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: .75rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+    #topbar .page-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    #topbar .user-badge {
+      background: var(--light-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: .3rem .85rem;
+      font-size: .82rem;
+      color: var(--primary);
+      font-weight: 500;
+    }
+    #content { padding: 1.75rem; flex: 1; }
+
+    /* ── Cards ────────────────────────────────────────────────────── */
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 1px 6px rgba(0,0,0,.04);
+    }
+    .card-header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      font-size: .9rem;
+      padding: .9rem 1.25rem;
+      border-radius: 12px 12px 0 0 !important;
+    }
+    .stat-card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .stat-icon {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+    .stat-value { font-size: 1.65rem; font-weight: 700; line-height: 1; }
+    .stat-label { font-size: .78rem; color: var(--text-muted); margin-top: .25rem; }
+
+    /* ── Metric badge ─────────────────────────────────────────────── */
+    .metric-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--light-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .6rem 1rem;
+      min-width: 90px;
+    }
+    .metric-pill .val { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+    .metric-pill .lbl { font-size: .68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+
+    /* ── Buttons ──────────────────────────────────────────────────── */
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--accent); border-color: var(--accent); }
+    .btn-success { background: var(--secondary); border-color: var(--secondary); color: white; }
+
+    /* ── Progress bar ─────────────────────────────────────────────── */
+    .progress { height: 8px; border-radius: 4px; }
+    .progress-bar { background: var(--primary); }
+
+    /* ── Alerts ───────────────────────────────────────────────────── */
+    .alert { border-radius: 10px; }
+
+    /* ── Table ────────────────────────────────────────────────────── */
+    .table th { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); }
+    .table td { font-size: .875rem; vertical-align: middle; }
+    .table-hover tbody tr:hover { background: var(--light-bg); }
+
+    /* ── Confusion matrix ─────────────────────────────────────────── */
+    .cm-img { max-width: 100%; border-radius: 10px; border: 1px solid var(--border); }
+
+    /* ── Prediction result box ────────────────────────────────────── */
+    .pred-result {
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+      border: 2px solid var(--secondary);
+      border-radius: 14px;
+      padding: 1.5rem 2rem;
+      text-align: center;
+    }
+    .pred-label { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+    .pred-conf  { font-size: 1rem; color: var(--text-muted); }
+
+    /* ── Auth pages ───────────────────────────────────────────────── */
+    .auth-wrap {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--dark) 0%, #1a5c38 100%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .auth-card {
+      background: white;
+      border-radius: 18px;
+      padding: 2.5rem;
+      width: 100%; max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.3);
+    }
+
+    /* ── Responsive ───────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      #sidebar { width: 60px; }
+      #sidebar .brand-title, #sidebar .brand-sub,
+      #sidebar .nav-link span, #sidebar .nav-section,
+      #sidebar .sidebar-footer { display: none; }
+      #main { margin-left: 60px; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+<!-- ══════════════════════════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="brand">
+    <div style="font-size:1.6rem; color:var(--secondary);">🌿</div>
+    <div class="brand-title">Climate SDG<br>ML Platform</div>
+    <div class="brand-sub">College Research Project</div>
+  </div>
+
+  <div class="mt-2">
+    <div class="nav-section">Overview</div>
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+    </a>
+
+    <div class="nav-section">ML Workflow</div>
+    <a href="{% url 'train' %}" class="nav-link {% if request.resolver_match.url_name == 'train' %}active{% endif %}">
+      <i class="bi bi-cpu-fill"></i><span>Train Model</span>
+    </a>
+    <a href="{% url 'model_list' %}" class="nav-link {% if 'model' in request.resolver_match.url_name %}active{% endif %}">
+      <i class="bi bi-bar-chart-fill"></i><span>Compare Models</span>
+    </a>
+    <a href="{% url 'predict' %}" class="nav-link {% if request.resolver_match.url_name == 'predict' %}active{% endif %}">
+      <i class="bi bi-lightning-fill"></i><span>Single Prediction</span>
+    </a>
+
+    <div class="nav-section">Semantic & Data</div>
+    <a href="{% url 'knowledge_graph' %}" class="nav-link {% if request.resolver_match.url_name == 'knowledge_graph' %}active{% endif %}">
+      <i class="bi bi-diagram-3-fill"></i><span>Knowledge Graph</span>
+    </a>
+    <a href="{% url 'analyze_report' %}" class="nav-link {% if request.resolver_match.url_name == 'analyze_report' %}active{% endif %}">
+      <i class="bi bi-file-earmark-bar-graph-fill"></i><span>Analyze Report</span>
+    </a>
+    <a href="{% url 'upload_dataset' %}" class="nav-link {% if request.resolver_match.url_name == 'upload_dataset' %}active{% endif %}">
+      <i class="bi bi-cloud-arrow-up-fill"></i><span>Dataset Manager</span>
+    </a>
+
+    <div class="nav-section">System</div>
+    <a href="/admin/" class="nav-link" target="_blank">
+      <i class="bi bi-shield-lock-fill"></i><span>Admin Panel</span>
+    </a>
+    <a href="{% url 'logout' %}" class="nav-link">
+      <i class="bi bi-box-arrow-left"></i><span>Logout</span>
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <i class="bi bi-mortarboard-fill"></i> College Project 2025
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════════════════════════ -->
+<div id="main">
+  <div id="topbar">
+    <div class="page-title">{% block page_title %}Climate SDG ML Platform{% endblock %}</div>
+    <div class="user-badge"><i class="bi bi-person-circle me-1"></i>{{ request.user.username }}</div>
+  </div>
+
+  <div id="content">
+    {% for message in messages %}
+    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show mb-3" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+{% else %}
+{% block outer_content %}{% endblock %}
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,42 @@
+{% extends 'climate_app/base.html' %}
+{% block outer_content %}
+<div class="auth-wrap" style="min-height:100vh; background:linear-gradient(135deg,#0d2818 0%,#1a5c38 60%,#27ae60 100%);">
+  <div style="text-align:center; color:white; padding:2rem;">
+    <div style="font-size:4rem; margin-bottom:1rem;">🌿</div>
+    <h1 style="font-size:2.4rem; font-weight:800; margin-bottom:.5rem;">Climate SDG ML Platform</h1>
+    <p style="font-size:1.1rem; opacity:.8; margin-bottom:.5rem;">Context-Aware Embedded Language Transformers</p>
+    <p style="opacity:.6; font-size:.95rem; margin-bottom:2.5rem;">for Evaluating Climate Change Based Sustainable Development Goals</p>
+
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-bottom:3rem;">
+      <div style="background:rgba(255,255,255,.1); border-radius:12px; padding:1rem 1.5rem; backdrop-filter:blur(10px);">
+        <div style="font-size:1.8rem; font-weight:800;">55,000</div>
+        <div style="font-size:.8rem; opacity:.7;">Training Records</div>
+      </div>
+      <div style="background:rgba(255,255,255,.1); border-radius:12px; padding:1rem 1.5rem; backdrop-filter:blur(10px);">
+        <div style="font-size:1.8rem; font-weight:800;">5</div>
+        <div style="font-size:.8rem; opacity:.7;">ML Algorithms</div>
+      </div>
+      <div style="background:rgba(255,255,255,.1); border-radius:12px; padding:1rem 1.5rem; backdrop-filter:blur(10px);">
+        <div style="font-size:1.8rem; font-weight:800;">SDG-13</div>
+        <div style="font-size:.8rem; opacity:.7;">Climate Action</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:1rem; justify-content:center;">
+      <a href="{% url 'login' %}" style="background:white; color:#0d2818; padding:.8rem 2rem; border-radius:50px; font-weight:700; font-size:1rem;">
+        <i class="bi bi-box-arrow-in-right me-1"></i>Login
+      </a>
+      <a href="{% url 'register' %}" style="background:rgba(255,255,255,.15); color:white; border:2px solid rgba(255,255,255,.4); padding:.8rem 2rem; border-radius:50px; font-weight:700; font-size:1rem;">
+        <i class="bi bi-person-plus me-1"></i>Register
+      </a>
+    </div>
+
+    <div style="margin-top:4rem; display:flex; gap:2rem; justify-content:center; flex-wrap:wrap; opacity:.7; font-size:.85rem;">
+      <span><i class="bi bi-cpu me-1"></i>scikit-learn</span>
+      <span><i class="bi bi-file-earmark-bar-graph me-1"></i>Chart.js</span>
+      <span><i class="bi bi-grid me-1"></i>Django</span>
+      <span><i class="bi bi-graph-up me-1"></i>TF-IDF + NLP</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
